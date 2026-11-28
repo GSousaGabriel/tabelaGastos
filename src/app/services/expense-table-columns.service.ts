@@ -2,6 +2,7 @@ import { Injectable, WritableSignal, signal } from '@angular/core';
 import { Column } from '../interfaces/column';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { EItemType } from '../interfaces/itemType';
 
 @Injectable({
   providedIn: 'root'
@@ -73,11 +74,11 @@ export class ExpenseTableColumnsService {
 
   getDefaultColumns() {
     return [
-      { field: 'type', orderActive: false, filterActive: false, defaultValue: "expense" },
+      { field: 'type', orderActive: false, filterActive: false, defaultValue: EItemType.EXPENSE },
       { field: 'fixed', orderActive: false, filterActive: false, defaultValue: false },
       { field: 'paid', orderActive: false, filterActive: false, defaultValue: false },
-      { field: 'installments', orderActive: false, filterActive: false, defaultValue: "1/1" },
-      { field: 'category', orderActive: false, filterActive: false, defaultValue: "clothing" },
+      { field: 'installments', orderActive: false, filterActive: false, defaultValue: 1 },
+      { field: 'category', orderActive: false, filterActive: false, defaultValue: "" },
       { field: 'date', orderActive: false, filterActive: false, defaultValue: new Date() },
       { field: 'value', orderActive: false, filterActive: false, defaultValue: 0 }
     ]

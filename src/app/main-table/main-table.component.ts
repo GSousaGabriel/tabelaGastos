@@ -10,6 +10,8 @@ import { DropdownField } from '../interfaces/dropdownField';
 import { ExpenseCategoriesService } from '../services/expense-categories.service';
 import { ImportsModuleMainTable } from './imports';
 import { Expenses } from './types/payloadExpense';
+import { EItemType } from '../interfaces/itemType';
+import { ExpenseTypeService } from '../services/expense-type.service';
 
 @Component({
   selector: 'app-main-table',
@@ -24,13 +26,10 @@ export class MainTableComponent {
 
   expenses: WritableSignal<Expenses[]> = signal([]);
   categoryOptions: WritableSignal<DropdownField[]> = signal([]);
-  types = [
-    { code: "expense", name: "Expense" },
-    { code: "income", name: "Income" }
-  ]
+  types = this.expenseTypeService.showExpenseTypeSignal;
   timeoutItem!: any;
   periodOptions: DropdownField[] = [];
-  categories = this.categoryService.showCategorySignal();
+  categories = this.categoryService.showCategorySignal;
   filterPeriod = new Date();
   loading = false;
 
@@ -38,11 +37,14 @@ export class MainTableComponent {
     private mainTableService: MainTableService,
     protected showModalColumnConfigService: ShowModalColumnConfigService,
     protected expenseTableColumnsService: ExpenseTableColumnsService,
+    private expenseTypeService: ExpenseTypeService,
     private categoryService: ExpenseCategoriesService,
     private messageService: MessageService
   ) { }
 
   ngOnInit() {
+    this.expenseTypeService.setupExpenseTypes()
+    this.categoryService.setupCategories()
     this.loadTable()
 
     this.generateInstallmentsOptions()

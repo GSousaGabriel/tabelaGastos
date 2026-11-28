@@ -1,19 +1,27 @@
 import { Injectable, WritableSignal, signal } from '@angular/core';
 import { DropdownField } from '../interfaces/dropdownField';
+import { HttpClient } from '@angular/common/http';
+import { tap } from 'rxjs/internal/operators/tap';
+import { environment } from '../../environments/environment';
+import { ICategory } from '../interfaces/category';
+import { EItemType } from '../interfaces/itemType';
+import { capitalize, toDropDownField } from '../utils/functions';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ExpenseCategoriesService {
-  private categorySignal: WritableSignal<{ [key: string]: any[] }> = signal({
-    expense: [],
-    income: []
+  private api = environment.apiUrl;
+  private categorySignal: WritableSignal<{ [key: string]: DropdownField[] }> = signal({
+    [EItemType.EXPENSE]: [],
+    [EItemType.INCOME]: []
   });
   readonly showCategorySignal = this.categorySignal.asReadonly();
 
-  constructor() {
-    this.setupDefaultCategories("expense");
-    this.setupDefaultCategories("income");
+  constructor(
+    private http: HttpClient
+  ) {
+    this.setupCategories();
   }
 
   setCategories(newValue: DropdownField[], type: string) {
@@ -30,26 +38,14 @@ export class ExpenseCategoriesService {
     });
   }
 
-  setupDefaultCategories(type: string) {
-    const defaultCategoriesSignal: DropdownField[] = [];
-    const defaultCategories = this.getDefaultCategories(type);
-
-    for (let index = 0; index < defaultCategories.length; index++) {
-      const name = this.setupCategoryName(defaultCategories[index]);
-
-      defaultCategoriesSignal.push({ name, code: defaultCategories[index] });
-    }
-    this.setCategories(defaultCategoriesSignal, type)
-  }
-
   setCustomCategories(data: any) {
-    const defaultExpenses = [...this.getDefaultCategories("expense"), ...this.getDefaultCategories("income")];
     const newExpenses = [];
     const newIncomes = [];
 
     for (const item of data) {
-      if (!defaultExpenses.includes(item.category)) {
-        const newCategory = { name: this.setupCategoryName(item.category), code: item.category }
+      // if (!this.categorySignal().expense.includes(item.category)) {
+      if(true){
+        const newCategory = { name: capitalize(item.category), code: item.category }
         if(item.type === "expense"){
           newExpenses.push(newCategory)
         }else{
@@ -61,15 +57,12 @@ export class ExpenseCategoriesService {
     this.updateCategories(newIncomes, "income");
   }
 
-  getDefaultCategories(type: string) {
-    if (type === "expense") {
-      return ["clothing", "education", "electronics", "health", "recreation", "restaurant", "services", "supermarket", "trasport", "travel"];
-    } else {
-      return ["Gift", "Investment", "Rewards", "Salary"]
-    }
-  }
-
-  private setupCategoryName(name: string){
-    return name[0].toUpperCase() + name.slice(1);
+  setupCategories() {
+    this.http.get<ICategory[]>(`${this.api}/api/categories`).pipe(tap((response: ICategory[]) => {
+      this.categorySignal.set({
+        [EItemType.EXPENSE]: response.filter((category) => category.itemType === EItemType.EXPENSE).map((category) => toDropDownField(category)),
+        [EItemType.INCOME]: response.filter((category) => category.itemType === EItemType.INCOME).map((category) => toDropDownField(category))
+      });
+    })).subscribe();
   }
 }

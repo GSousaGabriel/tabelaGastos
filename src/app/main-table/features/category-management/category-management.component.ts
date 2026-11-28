@@ -25,7 +25,6 @@ export class CategoryManagementComponent {
   managedData: FactoriedVariableArray = {
     type: "",
     validationField: "",
-    lockedRows: [],
     dataValues: [],
     updateDataFn: () => { },
     setDataFn: () => { },
@@ -45,7 +44,6 @@ export class CategoryManagementComponent {
       this.managedData = {
         type,
         validationField: "code",
-        lockedRows: this.categoryService.getDefaultCategories(type),
         dataValues: this.categoryService.showCategorySignal()[type],
         updateDataFn: this.categoryService.updateCategories.bind(this.categoryService),
         setDataFn: this.categoryService.setCategories.bind(this.categoryService),
@@ -56,7 +54,6 @@ export class CategoryManagementComponent {
       this.managedData = {
         type,
         validationField: "field",
-        lockedRows: this.expenseTableColumnsService.getDefaultColumns().map(defaultColumn => defaultColumn.field),
         dataValues: this.expenseTableColumnsService.showColumnsSignal(),
         updateDataFn: this.expenseTableColumnsService.updateColumns.bind(this.expenseTableColumnsService),
         setDataFn: this.expenseTableColumnsService.setColumns.bind(this.expenseTableColumnsService),
@@ -130,10 +127,6 @@ export class CategoryManagementComponent {
 
     for (let i = 0; i < valuesToDelete.length; i++) {
       const normalizedDataValue = valuesToDelete[i].toLocaleLowerCase().trim();
-
-      if (this.managedData.lockedRows.includes(normalizedDataValue)) {
-        continue
-      }
 
       const indexToDelete = actualFields.findIndex(actualField => actualField.toLowerCase() === normalizedDataValue)
 
