@@ -9,8 +9,8 @@ import { CategoryManagementComponent } from './features/category-management/cate
 import { DropdownField } from '../interfaces/dropdownField';
 import { ExpenseCategoriesService } from '../services/expense-categories.service';
 import { ImportsModuleMainTable } from './imports';
-import { Expenses } from './types/payloadExpense';
-import { EItemType } from '../interfaces/itemType';
+import { Expense } from './types/payloadExpense';
+import { SavedItem } from './types/savedItem';
 import { ExpenseTypeService } from '../services/expense-type.service';
 
 @Component({
@@ -24,7 +24,7 @@ export class MainTableComponent {
   @ViewChild(ToolbarTotalsComponent) toolbarTotalsComponent!: ToolbarTotalsComponent;
   @ViewChild(CategoryManagementComponent) categoryManagementComponent!: CategoryManagementComponent;
 
-  expenses: WritableSignal<Expenses[]> = signal([]);
+  expenses: WritableSignal<Expense[]> = signal([]);
   categoryOptions: WritableSignal<DropdownField[]> = signal([]);
   types = this.expenseTypeService.showExpenseTypeSignal;
   timeoutItem!: any;
@@ -81,7 +81,7 @@ export class MainTableComponent {
 
   updateRow(index: number, updatedValue: any, column: string) {
     this.addRow(index);
-    const itemId = this.expenses()[index]["_id"]
+    const itemId = this.expenses()[index]["id"]
 
     if (this.timeoutItem) {
       clearTimeout(this.timeoutItem);
@@ -95,9 +95,13 @@ export class MainTableComponent {
       this.updateTableData(false, { index, updatedValue, column });
       this.toolbarTotalsComponent.setTotals();
 
-      this.mainTableService.updateItem(itemId, column, updatedValue).subscribe({
-        next: () => {
+      this.mainTableService.saveItem(this.expenses()[index]).subscribe({
+        next: (response: SavedItem) => {
           this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Item updated successfully' });
+          this.expenses.update(newValue => {
+            newValue[index]["id"] = response.id;
+            return newValue
+          })
         },
         error: (err) => {
           this.messageService.add({ severity: 'error', summary: 'Error', detail: err.statusText });
@@ -146,7 +150,7 @@ export class MainTableComponent {
       let updatedValues: any[] = [];
 
       if (rowToDelete) {
-        updatedValues = newValue.filter((val: any) => val["_id"] != rowToDelete);
+        updatedValues = newValue.filter((val: any) => val["id"] != rowToDelete);
       } else if (newRow) {
         updatedValues = [...newValue, this.getBlankRow(data)];
       } else {
@@ -167,22 +171,11 @@ export class MainTableComponent {
       newRow[field] = cols[index].defaultValue;
     }
 
-    newRow["_id"] = (indexRow + 2).toString();
+    newRow["id"] = (indexRow + 2).toString();
     return newRow
   }
 
   clear(table: Table) {
     table.clear();
-  }
-
-  saveItems() {
-    this.mainTableService.saveItems([...this.expenses()]).subscribe({
-      next: () => {
-        this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Products saved successfully', life: 3000 });
-      },
-      error: (err) => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: err.statusText });
-      }
-    });
   }
 }

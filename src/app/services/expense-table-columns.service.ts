@@ -74,13 +74,14 @@ export class ExpenseTableColumnsService {
 
   getDefaultColumns() {
     return [
-      { field: 'type', orderActive: false, filterActive: false, defaultValue: EItemType.EXPENSE },
+      { field: 'itemType', orderActive: false, filterActive: false, defaultValue: EItemType.EXPENSE },
       { field: 'fixed', orderActive: false, filterActive: false, defaultValue: false },
       { field: 'paid', orderActive: false, filterActive: false, defaultValue: false },
-      { field: 'installments', orderActive: false, filterActive: false, defaultValue: 1 },
+      { field: 'installmentTotal', orderActive: false, filterActive: false, defaultValue: 1 },
+      { field: 'installmentNumber', orderActive: false, filterActive: false, defaultValue: 1 },
       { field: 'category', orderActive: false, filterActive: false, defaultValue: "" },
-      { field: 'date', orderActive: false, filterActive: false, defaultValue: new Date() },
-      { field: 'value', orderActive: false, filterActive: false, defaultValue: 0 }
+      { field: 'dueDate', orderActive: false, filterActive: false, defaultValue: new Date() },
+      { field: 'itemValue', orderActive: false, filterActive: false, defaultValue: 0 }
     ]
   }
 }

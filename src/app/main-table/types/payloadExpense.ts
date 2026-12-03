@@ -1,11 +1,12 @@
-export type Expenses = {
+export type Expense = {
     [key: string]: string | number | Date | boolean;
-    _id: string;
-    type: string;
+    id: string;
+    itemType: string;
     fixed: boolean;
     paid: boolean;
-    installments: string;
+    installmentTotal: number;
+    installmentNumber: number;
     category: string;
-    date: Date;
-    value: number;
+    dueDate: Date;
+    itemValue: number;
 }

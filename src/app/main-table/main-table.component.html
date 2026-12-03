@@ -19,11 +19,11 @@
             <div
                 class="h-[36rem] overflow-hidden rounded-xl border border-line bg-card shadow-md lg:h-auto lg:min-h-0 lg:flex-1">
                 <p-table class="block h-full" [columns]="expenseTableColumnsService.showColumnsSignal()"
-                    [value]="expenses()" dataKey="_id" #dataTable [loading]="loading" [scrollable]="true"
+                    [value]="expenses()" dataKey="id" #dataTable [loading]="loading" [scrollable]="true"
                     scrollHeight="flex" size="small" [rowHover]="true">
                     <ng-template #caption>
                         <div class="flex flex-wrap items-center gap-3">
-                            <p-button icon="pi pi-save" label="Save changes" (onClick)="saveItems()"></p-button>
+                            <!-- <p-button icon="pi pi-save" label="Save changes" (onClick)="saveItems()"></p-button> -->
                             <div class="flex flex-wrap items-center gap-3 lg:ml-auto">
                                 <p-datepicker [(ngModel)]="filterPeriod" inputId="filterPeriod" view="month"
                                     dateFormat="mm/yy" [readonlyInput]="true" [showIcon]="true" iconDisplay="input"
@@ -61,10 +61,10 @@
                             <td>
                                 <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger"
                                     size="small" ariaLabel="Delete entry"
-                                    (click)="deleteSelectedExpenses(rowData['_id'])"></p-button>
+                                    (click)="deleteSelectedExpenses(rowData['id'])"></p-button>
                             </td>
                             @for (col of columns; track $index) {
-                            @if (col.field === "type") {
+                            @if (col.field === "itemType") {
                             <td>
                                 <p-select styleClass="w-32" size="small" [name]="col.field" [options]="types()"
                                     optionLabel="name" optionValue="code" ariaLabel="Type"
@@ -81,10 +81,10 @@
                                     [ngModelOptions]="{standalone: true}"></p-toggleswitch>
                             </td>
                             }
-                            @else if (col.field === "installments") {
+                            @else if (col.field === "installmentNumber") {
                             <td>
-                                <p-select styleClass="w-24" size="small" name="installments" [options]="periodOptions"
-                                    optionLabel="name" optionValue="code" ariaLabel="Installments"
+                                <p-select styleClass="w-24" size="small" name="installmentNumber" [options]="periodOptions"
+                                    optionLabel="name" optionValue="code" ariaLabel="installmentNumber"
                                     (onChange)="updateRow(index, $event.value, col.field)"
                                     [ngModel]="rowData[col.field]" [ngModelOptions]="{standalone: true}"
                                     appendTo="body"></p-select>
@@ -94,7 +94,7 @@
                             <td>
                                 <div class="flex items-center gap-1">
                                     <p-select styleClass="w-40" size="small" [name]="col.field"
-                                        [options]="categories()[rowData.type]" optionLabel="name" optionValue="code"
+                                        [options]="categories()[rowData.itemType]" optionLabel="name" optionValue="code"
                                         ariaLabel="Category" (onChange)="updateRow(index, $event.value, col.field)"
                                         [ngModel]="rowData[col.field]" [ngModelOptions]="{standalone: true}"
                                         appendTo="body"></p-select>
@@ -104,7 +104,7 @@
                                 </div>
                             </td>
                             }
-                            @else if (col.field === "date") {
+                            @else if (col.field === "dueDate") {
                             <td>
                                 <p-datepicker styleClass="w-40" size="small" [name]="col.field"
                                     [ngModel]="rowData[col.field]" [showIcon]="true" iconDisplay="input"
@@ -116,9 +116,9 @@
                             <td class="max-w-72 truncate" [pEditableColumn]="rowData[col.field]"
                                 pEditableColumnField="{{col.field}}">
                                 <p-cellEditor>
-                                    @if (col.field === "value") {
+                                    @if (col.field === "itemValue") {
                                     <ng-template pTemplate="input">
-                                        <p-inputNumber size="small" inputId="value" mode="currency" currency="BRL"
+                                        <p-inputNumber size="small" inputId="itemValue" mode="currency" currency="BRL"
                                             locale="pt-BR" [ngModel]="rowData[col.field]"
                                             [ngModelOptions]="{standalone: true}"
                                             (onInput)="updateRow(index, $event.value, col.field)">
