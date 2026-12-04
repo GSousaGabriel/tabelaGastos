@@ -3,5 +3,5 @@ export interface totalExpenseSignal {
     total: string,
     paid: string,
     fixed: string,
-    category: string
+    categoryId: string
 }

@@ -79,7 +79,7 @@ export class ExpenseTableColumnsService {
       { field: 'paid', orderActive: false, filterActive: false, defaultValue: false },
       { field: 'installmentTotal', orderActive: false, filterActive: false, defaultValue: 1 },
       { field: 'installmentNumber', orderActive: false, filterActive: false, defaultValue: 1 },
-      { field: 'category', orderActive: false, filterActive: false, defaultValue: "" },
+      { field: 'categoryId', orderActive: false, filterActive: false, defaultValue: "" },
       { field: 'dueDate', orderActive: false, filterActive: false, defaultValue: new Date() },
       { field: 'itemValue', orderActive: false, filterActive: false, defaultValue: 0 }
     ]

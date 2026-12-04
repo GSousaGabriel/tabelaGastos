@@ -29,12 +29,12 @@
         @if (loadingTotals) {
         <p-skeleton width="9rem" height="2rem" styleClass="mt-2" />
         } @else if (fb.get('categorySelected')?.value) {
-        <p class="m-0 mt-1 text-2xl font-semibold tabular-nums">{{ totals().category | reais }}</p>
+        <p class="m-0 mt-1 text-2xl font-semibold tabular-nums">{{ totals().categoryId | reais }}</p>
         } @else {
         <p class="m-0 mt-1 text-2xl font-semibold text-muted">&mdash;</p>
         }
         <form [formGroup]="fb" class="mt-auto pt-2">
-            <p-select [options]="categories" formControlName="categorySelected" (onChange)="setTotals()"
+            <p-select [options]="categories()['EXPENSE']" formControlName="categorySelected" (onChange)="setTotals()"
                 optionLabel="name" optionValue="code" inputId="categorySelected" placeholder="Select a category"
                 size="small" [fluid]="true"></p-select>
         </form>

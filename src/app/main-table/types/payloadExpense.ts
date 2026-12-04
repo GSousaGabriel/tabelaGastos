@@ -6,7 +6,7 @@ export type Expense = {
     paid: boolean;
     installmentTotal: number;
     installmentNumber: number;
-    category: string;
+    categoryId: string;
     dueDate: Date;
     itemValue: number;
 }

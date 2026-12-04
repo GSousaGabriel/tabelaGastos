@@ -90,13 +90,13 @@
                                     appendTo="body"></p-select>
                             </td>
                             }
-                            @else if (col.field === "category") {
+                            @else if (col.field === "categoryId") {
                             <td>
                                 <div class="flex items-center gap-1">
                                     <p-select styleClass="w-40" size="small" [name]="col.field"
                                         [options]="categories()[rowData.itemType]" optionLabel="name" optionValue="code"
                                         ariaLabel="Category" (onChange)="updateRow(index, $event.value, col.field)"
-                                        [ngModel]="rowData[col.field]" [ngModelOptions]="{standalone: true}"
+                                        [ngModel]="rowData.categoryId" [ngModelOptions]="{standalone: true}"
                                         appendTo="body"></p-select>
                                     <p-button icon="pi pi-cog" [text]="true" [rounded]="true" severity="secondary"
                                         size="small" ariaLabel="Manage categories"
@@ -107,7 +107,7 @@
                             @else if (col.field === "dueDate") {
                             <td>
                                 <p-datepicker styleClass="w-40" size="small" [name]="col.field"
-                                    [ngModel]="rowData[col.field]" [showIcon]="true" iconDisplay="input"
+                                    [ngModel]="rowData[col.field]" [showIcon]="true" iconDisplay="input" dateFormat="dd/mm/yy"
                                     ariaLabel="Date" (onSelect)="updateRow(index, $event, col.field)" [baseZIndex]="999"
                                     [ngModelOptions]="{standalone: true}" appendTo="body"></p-datepicker>
                             </td>

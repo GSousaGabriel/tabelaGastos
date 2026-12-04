@@ -38,25 +38,6 @@ export class ExpenseCategoriesService {
     });
   }
 
-  setCustomCategories(data: any) {
-    const newExpenses = [];
-    const newIncomes = [];
-
-    for (const item of data) {
-      // if (!this.categorySignal().expense.includes(item.category)) {
-      if(true){
-        const newCategory = { name: capitalize(item.category), code: item.category }
-        if(item.type === "expense"){
-          newExpenses.push(newCategory)
-        }else{
-        newIncomes.push(newCategory)
-      }
-      }
-    }
-    this.updateCategories(newExpenses, "expense");
-    this.updateCategories(newIncomes, "income");
-  }
-
   setupCategories() {
     this.http.get<ICategory[]>(`${this.api}/api/categories`).pipe(tap((response: ICategory[]) => {
       this.categorySignal.set({

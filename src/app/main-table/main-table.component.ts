@@ -62,9 +62,8 @@ export class MainTableComponent {
     this.expenses.set([])
     this.mainTableService.getFinancialData(this.filterPeriod).subscribe({
       next: (response) => {
-        this.expenseTableColumnsService.manageColumns(Object.keys(response.data[0]))
-        this.categoryService.setCustomCategories(response.data)
-        this.expenses.set(response.data);
+        // this.expenseTableColumnsService.manageColumns(Object.keys(response[0]))
+        this.expenses.set(response);
         this.toolbarTotalsComponent.setTotals();
       },
       error: (err) => {
@@ -126,12 +125,12 @@ export class MainTableComponent {
   }
 
   deleteSelectedExpenses(itemId: string) {
-    this.updateTableData(false, null, itemId);
-    this.toolbarTotalsComponent.setTotals();
-
     if (!Number.isNaN(+itemId)) {
       return
     }
+    
+    this.updateTableData(false, null, itemId);
+    this.toolbarTotalsComponent.setTotals();
 
     this.mainTableService.deleteItem(itemId).subscribe({
       next: () => {

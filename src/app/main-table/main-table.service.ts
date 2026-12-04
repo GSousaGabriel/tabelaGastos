@@ -14,27 +14,14 @@ export class MainTableService {
     private http: HttpClient
   ) { }
 
-  getFinancialData(period: Date): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/finances?period=${period}`).pipe(
-      map(response => {
-        response.data = this.fixResponseData(response.data)
-
-        return response
-      })
+  getFinancialData(period: Date): Observable<Expense[]> {
+    const yearMonth = `${period.getFullYear()}-${String(period.getMonth() + 1).padStart(2, '0')}`;
+    return this.http.get<Expense[]>(`${this.apiUrl}/items?period=${yearMonth}`).pipe(
+      map(items => items.map(item => ({
+        ...item,
+        dueDate: item.dueDate && this.parseLocalDate(item.dueDate),
+      })))
     )
-  }
-
-  fixResponseData(data: { [key: string]: string | number | Date }[]) {
-    if (data.length === 0) {
-      return data
-    } else {
-      for (let index = 0; index < data.length; index++) {
-        if (data[index]["date"]) {
-          data[index]["date"] = new Date(data[index]["date"])
-        }
-      }
-      return data
-    }
   }
 
   saveItem(item: Expense): Observable<SavedItem> {
@@ -54,7 +41,7 @@ export class MainTableService {
   private toUpdatePayload(item: Expense) {
     return {
       itemType: item.itemType,
-      categoryId: item.category || null,
+      categoryId: item.categoryId || null,
       itemValue: item.itemValue,
       dueDate: this.toLocalDate(item.dueDate),
       paid: !!item.paid,
@@ -67,13 +54,23 @@ export class MainTableService {
     if (!value) {
       return null
     }
-    const date = new Date(value)
+    const date = this.parseLocalDate(value)
     const month = String(date.getMonth() + 1).padStart(2, '0')
     const day = String(date.getDate()).padStart(2, '0')
     return `${date.getFullYear()}-${month}-${day}`
   }
 
+  // new Date('yyyy-MM-dd') means UTC midnight, which is the previous day west of UTC.
+  // Take only the calendar day and build it in local time.
+  private parseLocalDate(value: Date | string): Date {
+    if (value instanceof Date) {
+      return value
+    }
+    const [year, month, day] = value.slice(0, 10).split('-').map(Number)
+    return new Date(year, month - 1, day)
+  }
+
   deleteItem(itemId: string): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/finances/${itemId}`)
+    return this.http.delete(`${this.apiUrl}/items/${itemId}`)
   }
 }

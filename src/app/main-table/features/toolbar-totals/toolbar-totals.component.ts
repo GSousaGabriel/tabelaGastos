@@ -7,6 +7,8 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ExpenseCategoriesService } from '../../../services/expense-categories.service';
 import { DropdownField } from '../../../interfaces/dropdownField';
 import { SelectModule } from 'primeng/select';
+import { EItemType } from '../../../interfaces/itemType';
+import { Expense } from '../../types/payloadExpense';
 
 @Component({
     selector: 'app-toolbar-totals',
@@ -20,8 +22,8 @@ export class ToolbarTotalsComponent {
     { key: 'paid', label: 'Paid', icon: 'pi pi-check-circle', hint: '' },
     { key: 'fixed', label: 'Fixed', icon: 'pi pi-replay', hint: 'Recurring entries' }
   ];
-  totals: WritableSignal<totalExpenseSignal> = signal({ total: "0", paid: "0", fixed: "0", category: "0" });
-  categories = this.expenseCategoriesService.showCategorySignal()["expense"] as DropdownField[];
+  totals: WritableSignal<totalExpenseSignal> = signal({ total: "0", paid: "0", fixed: "0", categoryId: "0" });
+  categories = this.expenseCategoriesService.showCategorySignal;
   fb = this.formBuilder.group({
     categorySelected: [undefined,]
   })
@@ -60,17 +62,17 @@ export class ToolbarTotalsComponent {
 
       for (let index = 0; index < totals.length; index++) {
         const key = totals[index];
-        let total = this.expenses().reduce((sum: number, product: any) => {
+        let total = this.expenses().reduce((sum: number, product: Expense) => {
           if (key === "total") {
-            return sum + product.value;
+            return sum + product.itemValue;
           } else {
             if (product[key]) {
-              if (key === "category") {
+              if (key === "categoryId" && categoryFiltered) {
                 if (categoryFiltered === product[key]) {
-                  sum = sum + product.value;
+                  sum = sum + product.itemValue;
                 }
               } else {
-                sum = sum + product.value;
+                sum = sum + product.itemValue;
               }
             }
             return sum
